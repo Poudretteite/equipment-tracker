@@ -6,8 +6,10 @@ import { getSupabaseEnv } from "./env";
 // The user's session is stored in cookies, so every query runs as that user
 // and is checked against the RLS policies.
 export async function createClient() {
-  const { url, key } = getSupabaseEnv();
+  // Read cookies first: it marks the caller as request-time rendering,
+  // so the build skips it instead of failing when env vars are missing.
   const cookieStore = await cookies();
+  const { url, key } = getSupabaseEnv();
 
   return createServerClient(url, key, {
     cookies: {
