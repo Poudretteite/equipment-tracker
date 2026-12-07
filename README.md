@@ -1,91 +1,87 @@
 # Equipment tracker
 
-Small app for tracking company IT equipment: login and a list of devices.
+Small app for tracking company IT equipment: email/password login and a list of
+devices with search, a status filter and an "add device" form.
 
 **Live demo:** https://equipment-tracker-topaz.vercel.app
 **Test account:** _TODO: e-mail / password_
 
-## Stack
-
-Next.js 16 (App Router, Server Actions), TypeScript, Supabase (Auth + Postgres), Vercel, zod
-
-## Features
-
-- Email/password login and logout
-- Devices list available only after login
-- Add device form with server-side validation
-- Search by name, serial number or employee, filter by status (kept in the URL)
-- Database migrations deployed automatically from `main`
+Next.js 16 (App Router, Server Actions), TypeScript, Supabase (Auth + Postgres), Vercel.
 
 ## Run locally
 
-1. `npm install`
-2. Create a Supabase project, then apply the schema and sample data with the Supabase CLI:
+Requires Node.js 20.9+ and a free Supabase project.
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Create the database schema and sample data with the Supabase CLI:
    ```bash
    npx supabase login
    npx supabase link --project-ref <project-ref>
    npx supabase db push --remote --include-seed
    ```
-   Migrations live in `supabase/migrations/`, sample data in `supabase/seed.sql`.
-3. Create a user in Authentication → Users (tick "Auto Confirm User")
-4. `cp .env.example .env.local` and fill in the values
-5. `npm run dev`
+3. In the Supabase dashboard create a user: Authentication → Users → Add user,
+   tick "Auto Confirm User".
+4. Set the environment variables (below) in `.env.local`:
+   ```bash
+   cp .env.example .env.local
+   ```
+5. Start the app and open http://localhost:3000:
+   ```bash
+   npm run dev
+   ```
 
-## Deployment
+## Environment variables
 
-Both the app and the database deploy from `main`:
+| Variable | Where to find it |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → Data API → Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → Publishable key (`sb_publishable_…`; the legacy `anon` key also works) |
 
-- **App:** Vercel builds every push. Set `NEXT_PUBLIC_SUPABASE_URL` and
-  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Vercel project settings.
-- **Database:** the [Supabase workflow](.github/workflows/supabase.yml) runs when
-  `supabase/` changes. Pull requests get a dry run listing pending migrations;
-  pushes to `main` apply them with `supabase db push`. It needs two repository
-  secrets: `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_ID`.
+Both are public by design: access to data is enforced by Row Level Security in
+the database, not by hiding the key. Never use the `secret` / `service_role` key here.
+On Vercel set the same two variables in Project Settings → Environment Variables.
 
-To change the schema, add a new file with `npx supabase migration new <name>`.
-Never edit a migration that has already been applied.
+The [Supabase workflow](.github/workflows/supabase.yml) applies migrations from
+`main` and needs two GitHub repository secrets: `SUPABASE_ACCESS_TOKEN` and
+`SUPABASE_PROJECT_ID`.
 
-`seed.sql` runs only once per database; later edits only update its stored hash.
-To add data to an existing database, put it in a new migration.
+## How I used Claude Code
 
-## Design decisions
+I used Claude Code in the desktop app as a pair programmer, one stage at a time,
+and made the commits myself so the history follows those stages.
 
-- **Security lives in the database.** Row Level Security allows reading and
-  inserting devices only to the `authenticated` role; the `anon` role has no
-  table privileges at all. The proxy redirect and the server-side session check
-  on the page are convenience and defence in depth, not the actual protection.
-  This is also why the public (publishable) key can safely ship to the browser.
-- **Data rules are enforced in two places.** CHECK constraints guarantee that an
-  issued device has an employee and a device in stock has none, and serial
-  numbers are unique regardless of letter case. The zod schema in the server
-  action mirrors those rules, so the user gets a clear message instead of a
-  database error, but the database stays the source of truth.
-- **Server Actions instead of an API layer.** Login, logout and adding a device
-  run on the server with the user's session from cookies (`@supabase/ssr`), so
-  every query is checked against RLS as that user. No client-side Supabase calls.
-- **Session verified with `getClaims()`.** The JWT is checked locally against
-  the project's cached signing keys, so a page view costs no round trip to the
-  Auth server.
-- **Filters in the URL.** Search and status filter are query parameters, read on
-  the server and applied in the SQL query. A filtered view can be bookmarked or
-  shared, and filtering works the same with thousands of rows. The search term
-  is sanitized before it goes into the PostgREST filter.
-- **Schema as code.** Migrations are versioned in git and applied by CI, like
-  Vercel deploys the app, instead of running SQL by hand in the dashboard.
-- **Minimal UI.** Plain CSS with a soft dark theme, visible labels on every
-  field and contrast checked against WCAG AA.
+- **Planning and skeleton.** I asked for the dependency list and a file skeleton
+  with TODO stubs first. When the first draft implemented too much at once, I
+  asked to cut it back to a plain skeleton and keep logic for later commits.
+- **Implementation by stage.** Supabase client and session refresh, then login
+  and logout, then the device list and form, then search and filtering. After
+  each stage I tested in the browser before moving on.
+- **Debugging.** Claude Code reproduced problems locally and found the causes:
+  the Vercel build failing on missing env vars during prerender, a table that
+  existed but returned "permission denied" (newer Supabase projects do not grant
+  table privileges to API roles by default), and sample data that never arrived
+  because `seed.sql` runs only once per database.
+- **Checking its claims.** Some answers were wrong at first, for example that the
+  migration had already been applied or that an edited seed would run again. I
+  asked it to verify against the real database, and it switched to read-only
+  queries and dry runs before saying something worked.
+- **Automation and review.** It set up the GitHub Actions workflow that deploys
+  migrations, reviewed the code against the task, and I chose which suggestions
+  to keep. Larger ideas (assignment history, roles, tests) stay out of scope.
+- **Design.** Colours, layout and the favicon were iterated from my feedback
+  ("softer for the eyes", "labels on fields"), with contrast checked against WCAG.
 
-## What I would add next
+## Design notes
 
-- **Issue and return with history.** A `device_assignments` table and database
-  functions that change the status and write the history in one transaction,
-  to answer "who had this laptop in March?".
-- **Employees as a table.** Pick an employee from a list instead of free text, to
-  avoid typos and to see everything a person holds (e.g. when they leave).
-- **Roles.** Only IT admins can add or change devices, everyone else can view;
-  enforced in RLS through a role claim.
-- **Tests.** Unit tests for validation, pgTAP tests for the RLS policies and one
-  end-to-end test (login, add a device, logout), all run in CI on every PR.
-- **Generated types** from the database schema (`supabase gen types`) instead of
-  the hand-written `Device` type.
-- **Pagination** and a trigram index for search once the list grows.
+- Security lives in the database: RLS lets only logged-in users read and add
+  devices; the `anon` role has no table privileges.
+- The database enforces data rules (an issued device has an employee, serial
+  numbers are unique regardless of case); zod in the server action mirrors them
+  to show clear messages.
+- Search and filter are URL parameters applied in the SQL query, so a filtered
+  view can be shared and works the same with many rows.
+- Schema changes are migrations in git; seed data runs once per database, so new
+  data for an existing database goes in a migration.
