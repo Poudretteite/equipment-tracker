@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Ewidencja sprzętu",
-  description: "Company equipment tracker",
+  description: "Ewidencja firmowego sprzętu IT",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

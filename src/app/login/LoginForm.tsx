@@ -11,12 +11,33 @@ export default function LoginForm() {
 
   return (
     <form action={action} className="stack">
-      <input name="email" type="email" placeholder="name@company.com" required />
-      <input name="password" type="password" placeholder="Hasło" required />
+      <label className="field">
+        <span>E-mail</span>
+        <input
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="name@company.com"
+          required
+        />
+      </label>
+      <label className="field">
+        <span>Hasło</span>
+        <input
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+      </label>
       <button type="submit" disabled={pending}>
         {pending ? "Logowanie…" : "Zaloguj się"}
       </button>
-      {state.error && <p role="alert" className="error">{state.error}</p>}
+      {state.error && (
+        <p role="alert" className="error">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }
