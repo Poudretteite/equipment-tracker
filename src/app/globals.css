@@ -160,8 +160,49 @@ th {
   border-style: dashed;
 }
 
+/* Collapsible "add device" panel at the top of the list */
+.add-panel {
+  margin-bottom: 28px;
+}
+
+.add-panel > summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.add-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.add-panel > summary::before {
+  content: "+ ";
+}
+
+.add-panel[open] > summary::before {
+  content: "− ";
+}
+
+.add-panel > summary:hover {
+  background: var(--hover);
+  border-color: var(--muted);
+}
+
+.add-panel > summary:focus-visible {
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
+}
+
 .device-form {
-  margin-top: 40px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
 }
 
 .device-form .row {

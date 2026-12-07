@@ -23,6 +23,12 @@ export default function Home({ searchParams }: PageProps<"/">) {
       </header>
 
       <main>
+        {/* Native disclosure: keyboard accessible and works without JavaScript */}
+        <details className="add-panel">
+          <summary>Dodaj urządzenie</summary>
+          <DeviceForm />
+        </details>
+
         <Suspense fallback={<div className="filters" aria-hidden />}>
           <DeviceFilters />
         </Suspense>
@@ -40,8 +46,6 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <DeviceRows searchParams={searchParams} />
           </Suspense>
         </table>
-
-        <DeviceForm />
       </main>
     </>
   );

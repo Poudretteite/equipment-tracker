@@ -24,7 +24,6 @@ export default function DeviceForm() {
       onReset={() => setStatus(defaultStatus)}
       className="device-form"
     >
-      <h2>Dodaj urządzenie</h2>
       <div className="row">
         <label className="field">
           <span>Nazwa</span>
