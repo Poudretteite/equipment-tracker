@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getSupabaseEnv } from "./env";
 
@@ -9,6 +10,10 @@ export async function createClient() {
   // Read cookies first: it marks the caller as request-time rendering,
   // so the build skips it instead of failing when env vars are missing.
   const cookieStore = await cookies();
+  // With Partial Prefetching cookies() can resolve during a runtime prerender.
+  // The Supabase client reads Date.now() to check token expiry, so tell Next.js
+  // that request-time IO follows. Resolves immediately during a real request.
+  await io();
   const { url, key } = getSupabaseEnv();
 
   return createServerClient(url, key, {
