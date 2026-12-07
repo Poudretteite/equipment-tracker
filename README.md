@@ -4,7 +4,7 @@ Small app for tracking company IT equipment: email/password login and a list of
 devices with search, a status filter and an "add device" form.
 
 **Live demo:** https://equipment-tracker-topaz.vercel.app
-**Test account:** _TODO: e-mail / password_
+**Test account:** admin@company.pl / Haslo123
 
 Next.js 16 (App Router, Server Actions), TypeScript, Supabase (Auth + Postgres), Vercel.
 
