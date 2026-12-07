@@ -5,10 +5,7 @@ import DeviceForm from "./DeviceForm";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS_LABELS, type Device } from "@/lib/types";
 
-export default async function Home() {
-  // TODO: load devices from Supabase.
-  const devices: Device[] = [];
-
+export default function Home() {
   return (
     <>
       <header className="topbar">
@@ -27,26 +24,15 @@ export default async function Home() {
         <table>
           <thead>
             <tr>
-              <th>Nazwa</th>
-              <th>Numer seryjny</th>
-              <th>Pracownik</th>
-              <th>Status</th>
+              <th scope="col">Nazwa</th>
+              <th scope="col">Numer seryjny</th>
+              <th scope="col">Pracownik</th>
+              <th scope="col">Status</th>
             </tr>
           </thead>
-          <tbody>
-            {devices.map((d) => (
-              <tr key={d.id}>
-                <td>{d.name}</td>
-                <td>{d.serial_number}</td>
-                <td>{d.employee ?? "—"}</td>
-                <td>
-                  <span className={`badge ${d.status}`}>
-                    {STATUS_LABELS[d.status]}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
+          <Suspense fallback={<TableMessage>Wczytywanie…</TableMessage>}>
+            <DeviceRows />
+          </Suspense>
         </table>
 
         <DeviceForm />
@@ -58,12 +44,64 @@ export default async function Home() {
 // Reads the session cookie, so it renders at request time inside Suspense.
 async function CurrentUser() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verifies the JWT locally (cached signing keys), no Auth server round trip.
+  const { data } = await supabase.auth.getClaims();
 
   // Second line of defence: proxy.ts already redirects anonymous users.
-  if (!user) redirect("/login");
+  if (!data) redirect("/login");
 
-  return <span className="muted">{user.email}</span>;
+  return <span className="muted">{data.claims.email}</span>;
+}
+
+async function DeviceRows() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("devices")
+    .select("id, name, serial_number, employee, status, created_at")
+    .order("created_at", { ascending: false })
+    .overrideTypes<Device[], { merge: false }>();
+
+  if (error) {
+    console.error("Failed to load devices:", error);
+    return (
+      <TableMessage className="error">
+        Nie udało się wczytać urządzeń.
+      </TableMessage>
+    );
+  }
+
+  return (
+    <tbody>
+      {data.map((d) => (
+        <tr key={d.id}>
+          <td>{d.name}</td>
+          <td className="mono">{d.serial_number}</td>
+          <td>{d.employee ?? "—"}</td>
+          <td>
+            <span className={`badge ${d.status}`}>
+              {STATUS_LABELS[d.status]}
+            </span>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  );
+}
+
+function TableMessage({
+  children,
+  className = "muted",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <tbody>
+      <tr>
+        <td colSpan={4} className={className}>
+          {children}
+        </td>
+      </tr>
+    </tbody>
+  );
 }
