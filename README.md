@@ -43,6 +43,9 @@ Both the app and the database deploy from `main`:
 To change the schema, add a new file with `npx supabase migration new <name>`.
 Never edit a migration that has already been applied.
 
+`seed.sql` runs only once per database; later edits only update its stored hash.
+To add data to an existing database, put it in a new migration.
+
 ## Design decisions
 
 _TODO_
