@@ -50,29 +50,33 @@ The [Supabase workflow](.github/workflows/supabase.yml) applies migrations from
 
 ## How I used Claude Code
 
-I used Claude Code in the desktop app as a pair programmer, one stage at a time,
-and made the commits myself so the history follows those stages.
+I used Claude Code as an implementation partner while keeping the engineering
+decisions, the review and the git history in my hands.
 
-- **Planning and skeleton.** I asked for the dependency list and a file skeleton
-  with TODO stubs first. When the first draft implemented too much at once, I
-  asked to cut it back to a plain skeleton and keep logic for later commits.
-- **Implementation by stage.** Supabase client and session refresh, then login
-  and logout, then the device list and form, then search and filtering. After
-  each stage I tested in the browser before moving on.
-- **Debugging.** Claude Code reproduced problems locally and found the causes:
-  the Vercel build failing on missing env vars during prerender, a table that
-  existed but returned "permission denied" (newer Supabase projects do not grant
-  table privileges to API roles by default), and sample data that never arrived
-  because `seed.sql` runs only once per database.
-- **Checking its claims.** Some answers were wrong at first, for example that the
-  migration had already been applied or that an edited seed would run again. I
-  asked it to verify against the real database, and it switched to read-only
-  queries and dry runs before saying something worked.
-- **Automation and review.** It set up the GitHub Actions workflow that deploys
-  migrations, reviewed the code against the task, and I chose which suggestions
-  to keep. Larger ideas (assignment history, roles, tests) stay out of scope.
-- **Design.** Colours, layout and the favicon were iterated from my feedback
-  ("softer for the eyes", "labels on fields"), with contrast checked against WCAG.
+- **Scoped, incremental work.** I split the task into stages (skeleton, Supabase
+  connection, authentication, device list and form, search and filtering) and
+  gave the agent one stage at a time. When a draft went beyond the current stage,
+  I cut it back, so every pull request contains one reviewable change.
+- **Ownership of git.** The agent proposed changes and commit messages; I staged,
+  committed and merged them myself through pull requests.
+- **Architecture decisions.** I decided that the database should deploy the same
+  way as the app: schema changes live as migrations in git, pull requests get a
+  dry run, and merging to `main` applies them through GitHub Actions. Claude Code
+  implemented the workflow to that spec.
+- **Verification against production.** I checked every result in the real
+  system, not only in the code: the Supabase dashboard, the deployed app on
+  Vercel and the CI runs. That is how I caught a migration that had not been
+  applied and sample data that never reached an existing database (`seed.sql`
+  runs only once), and had both fixed with proper migrations.
+- **Root causes over workarounds.** For each issue I asked for a local
+  reproduction first, e.g. the Vercel build failing on env vars during prerender,
+  and "permission denied" caused by newer Supabase projects not granting table
+  privileges by default.
+- **Review and scope control.** At the end I had the code reviewed against the
+  original task and chose what to keep. Larger ideas (assignment history, roles,
+  a test suite) were deliberately left out to respect the scope of the exercise.
+- **Guardrails.** Secrets stay in `.env` and GitHub Secrets, the app uses only
+  the public key, and production data changes only through reviewed migrations.
 
 ## Design notes
 
