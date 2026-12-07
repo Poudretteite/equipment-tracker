@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { logout } from "./actions";
+import DeviceFilters from "./DeviceFilters";
 import DeviceForm from "./DeviceForm";
+import { hasFilters, parseFilters } from "@/lib/filters";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS_LABELS, type Device } from "@/lib/types";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <header className="topbar">
@@ -21,6 +23,10 @@ export default function Home() {
       </header>
 
       <main>
+        <Suspense fallback={<div className="filters" aria-hidden />}>
+          <DeviceFilters />
+        </Suspense>
+
         <table>
           <thead>
             <tr>
@@ -31,7 +37,7 @@ export default function Home() {
             </tr>
           </thead>
           <Suspense fallback={<TableMessage>Wczytywanie…</TableMessage>}>
-            <DeviceRows />
+            <DeviceRows searchParams={searchParams} />
           </Suspense>
         </table>
 
@@ -53,13 +59,35 @@ async function CurrentUser() {
   return <span className="muted">{data.claims.email}</span>;
 }
 
-async function DeviceRows() {
+async function DeviceRows({
+  searchParams,
+}: {
+  searchParams: PageProps<"/">["searchParams"];
+}) {
+  const filters = parseFilters(await searchParams);
   const supabase = await createClient();
-  const { data, error } = await supabase
+
+  let query = supabase
     .from("devices")
     .select("id, name, serial_number, employee, status, created_at")
-    .order("created_at", { ascending: false })
-    .overrideTypes<Device[], { merge: false }>();
+    .order("created_at", { ascending: false });
+
+  if (filters.q) {
+    // Case-insensitive match in any text column. The value is sanitized in
+    // parseFilters and quoted, so it cannot break the filter syntax.
+    const pattern = `"%${filters.q}%"`;
+    query = query.or(
+      `name.ilike.${pattern},serial_number.ilike.${pattern},employee.ilike.${pattern}`,
+    );
+  }
+  if (filters.status) {
+    query = query.eq("status", filters.status);
+  }
+
+  const { data, error } = await query.overrideTypes<
+    Device[],
+    { merge: false }
+  >();
 
   if (error) {
     console.error("Failed to load devices:", error);
@@ -68,6 +96,10 @@ async function DeviceRows() {
         Nie udało się wczytać urządzeń.
       </TableMessage>
     );
+  }
+
+  if (data.length === 0 && hasFilters(filters)) {
+    return <TableMessage>Brak urządzeń spełniających kryteria.</TableMessage>;
   }
 
   return (

@@ -193,3 +193,26 @@ input:disabled {
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
   font-size: 13px;
 }
+
+/* Search and status filter above the table */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  min-height: 62px;
+  margin-bottom: 20px;
+}
+
+.filters .search {
+  flex: 1 1 260px;
+}
+
+.filters-status {
+  font-size: 13px;
+  padding-bottom: 10px;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  filter: invert(0.6);
+}
