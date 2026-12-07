@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Tło: akcent aplikacji (accent-fg) -->
+  <rect width="32" height="32" rx="7" fill="#0c447c"/>
+  <!-- Ekran laptopa -->
+  <rect x="6.5" y="7.5" width="19" height="13" rx="1.5" fill="#e6f1fb"/>
+  <!-- Podstawa laptopa -->
+  <path d="M3.5 22.5h25v.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z" fill="#ffffff"/>
+  <!-- Ptaszek: urządzenie zewidencjonowane (ok-fg) -->
+  <path d="M11.5 14.2l3 3 6-6.2" fill="none" stroke="#27500a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
