@@ -27,11 +27,11 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Validates the token with Supabase Auth and refreshes it if expired.
-  // Do not run code between createServerClient and getUser().
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes the session if it is about to expire, then verifies the JWT
+  // locally against the project's cached signing keys (no Auth server call).
+  // Do not run code between createServerClient and getClaims().
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims;
 
   const isLoginPage = request.nextUrl.pathname === "/login";
 
