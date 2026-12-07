@@ -29,6 +29,20 @@ Next.js (App Router), TypeScript, Supabase (Auth + Postgres), Vercel
 4. `cp .env.example .env.local` and fill in the values
 5. `npm run dev`
 
+## Deployment
+
+Both the app and the database deploy from `main`:
+
+- **App:** Vercel builds every push. Set `NEXT_PUBLIC_SUPABASE_URL` and
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Vercel project settings.
+- **Database:** the [Supabase workflow](.github/workflows/supabase.yml) runs when
+  `supabase/` changes. Pull requests get a dry run listing pending migrations;
+  pushes to `main` apply them with `supabase db push`. It needs two repository
+  secrets: `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_ID`.
+
+To change the schema, add a new file with `npx supabase migration new <name>`.
+Never edit a migration that has already been applied.
+
 ## Design decisions
 
 _TODO_
