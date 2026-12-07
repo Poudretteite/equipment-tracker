@@ -150,6 +150,7 @@ th {
 }
 
 .badge {
+  white-space: nowrap;
   font-size: 12px;
   padding: 2px 8px;
   border: 1px solid var(--border);
@@ -160,20 +161,19 @@ th {
   border-style: dashed;
 }
 
-/* Collapsible "add device" panel at the top of the list */
+/* Collapsible "add device" panel: a quiet text toggle above the list */
 .add-panel {
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 }
 
 .add-panel > summary {
   display: inline-block;
   cursor: pointer;
   list-style: none;
-  padding: 9px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  transition: background 0.15s, border-color 0.15s;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 4px 0;
+  transition: color 0.15s;
 }
 
 .add-panel > summary::-webkit-details-marker {
@@ -188,9 +188,9 @@ th {
   content: "− ";
 }
 
-.add-panel > summary:hover {
-  background: var(--hover);
-  border-color: var(--muted);
+.add-panel > summary:hover,
+.add-panel[open] > summary {
+  color: var(--foreground);
 }
 
 .add-panel > summary:focus-visible {
@@ -217,6 +217,13 @@ th {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  /* Let grid and flex cells shrink below the inputs' default width */
+  min-width: 0;
+}
+
+.field > input,
+.field > select {
+  width: 100%;
 }
 
 .field > span {
@@ -256,4 +263,92 @@ input:disabled {
 
 input[type="search"]::-webkit-search-cancel-button {
   filter: invert(0.6);
+}
+
+/* ---------- Narrow screens (phones) ---------- */
+@media (max-width: 640px) {
+  .topbar {
+    padding: 14px 16px;
+  }
+
+  h1 {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  /* The e-mail does not fit next to the title; logout stays visible */
+  .user-email {
+    display: none;
+  }
+
+  main {
+    padding: 20px 16px;
+  }
+
+  /* Compact form: name full width, then two fields per row */
+  .device-form {
+    padding: 12px;
+  }
+
+  .device-form .row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .device-form .row > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .filters .search {
+    flex-basis: 100%;
+  }
+
+  /* Table rows become cards: name and status on top, details below */
+  table.devices thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.devices,
+  table.devices tbody {
+    display: block;
+  }
+
+  table.devices tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  table.devices td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  table.devices .cell-name {
+    font-size: 15px;
+  }
+
+  table.devices .cell-status {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  table.devices .cell-serial,
+  table.devices .cell-employee {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* A device in stock has no employee: skip the empty "—" line on cards */
+  table.devices .cell-employee.empty {
+    display: none;
+  }
 }

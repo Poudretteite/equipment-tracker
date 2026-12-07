@@ -33,7 +33,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <DeviceFilters />
         </Suspense>
 
-        <table>
+        <table className="devices">
           <thead>
             <tr>
               <th scope="col">Nazwa</th>
@@ -60,7 +60,7 @@ async function CurrentUser() {
   // Second line of defence: proxy.ts already redirects anonymous users.
   if (!data) redirect("/login");
 
-  return <span className="muted">{data.claims.email}</span>;
+  return <span className="muted user-email">{data.claims.email}</span>;
 }
 
 async function DeviceRows({
@@ -110,10 +110,12 @@ async function DeviceRows({
     <tbody>
       {data.map((d) => (
         <tr key={d.id}>
-          <td>{d.name}</td>
-          <td className="mono">{d.serial_number}</td>
-          <td>{d.employee ?? "—"}</td>
-          <td>
+          <td className="cell-name">{d.name}</td>
+          <td className="cell-serial mono">{d.serial_number}</td>
+          <td className={`cell-employee${d.employee ? "" : " empty"}`}>
+            {d.employee ?? "—"}
+          </td>
+          <td className="cell-status">
             <span className={`badge ${d.status}`}>
               {STATUS_LABELS[d.status]}
             </span>
