@@ -22,7 +22,7 @@ export default function DeviceForm({ employees }: { employees: Employee[] }) {
       // React resets the form after each action: keep the status in sync
       // with the restored default (submitted value on error, "in stock" on success).
       onReset={() => setStatus(defaultStatus)}
-      className="device-form"
+      className="add-form"
     >
       <div className="row">
         <label className="field">

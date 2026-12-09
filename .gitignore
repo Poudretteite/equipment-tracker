@@ -30,8 +30,8 @@ desktop.ini
 .vscode/
 .idea/
 
-# claude code (local settings only)
-.claude/settings.local.json
+# claude code (local settings and launch config)
+.claude/
 
 # debug
 npm-debug.log*

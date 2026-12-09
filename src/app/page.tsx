@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { logout } from "./actions";
 import DeviceFilters from "./DeviceFilters";
 import DeviceForm from "./DeviceForm";
+import EmployeeForm from "./EmployeeForm";
 import { hasFilters, parseFilters } from "@/lib/filters";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS_LABELS, type Device, type Employee } from "@/lib/types";
@@ -29,6 +30,11 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <Suspense fallback={<p className="muted">Wczytywanie…</p>}>
             <AddDeviceForm />
           </Suspense>
+        </details>
+
+        <details className="add-panel">
+          <summary>Dodaj pracownika</summary>
+          <EmployeeForm />
         </details>
 
         <Suspense fallback={<div className="filters" aria-hidden />}>
