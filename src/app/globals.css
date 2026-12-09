@@ -232,7 +232,8 @@ th {
   letter-spacing: 0.04em;
 }
 
-input:disabled {
+input:disabled,
+select:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

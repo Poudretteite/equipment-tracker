@@ -5,7 +5,7 @@ import DeviceFilters from "./DeviceFilters";
 import DeviceForm from "./DeviceForm";
 import { hasFilters, parseFilters } from "@/lib/filters";
 import { createClient } from "@/lib/supabase/server";
-import { STATUS_LABELS, type Device } from "@/lib/types";
+import { STATUS_LABELS, type Device, type Employee } from "@/lib/types";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -26,7 +26,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* Native disclosure: keyboard accessible and works without JavaScript */}
         <details className="add-panel">
           <summary>Dodaj urządzenie</summary>
-          <DeviceForm />
+          <Suspense fallback={<p className="muted">Wczytywanie…</p>}>
+            <AddDeviceForm />
+          </Suspense>
         </details>
 
         <Suspense fallback={<div className="filters" aria-hidden />}>
@@ -63,6 +65,23 @@ async function CurrentUser() {
   return <span className="muted user-email">{data.claims.email}</span>;
 }
 
+// Loads the employees for the form's list on the server.
+async function AddDeviceForm() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("employees")
+    .select("id, full_name")
+    .order("full_name")
+    .overrideTypes<Employee[], { merge: false }>();
+
+  if (error) {
+    console.error("Failed to load employees:", error.code, error.message);
+    return <p className="error">Nie udało się wczytać listy pracowników.</p>;
+  }
+
+  return <DeviceForm employees={data} />;
+}
+
 async function DeviceRows({
   searchParams,
 }: {
@@ -72,8 +91,9 @@ async function DeviceRows({
   const supabase = await createClient();
 
   let query = supabase
-    .from("devices")
-    .select("id, name, serial_number, employee, status, created_at")
+    // The view adds the employee's name, so search can match it too.
+    .from("devices_with_employee")
+    .select("id, name, serial_number, employee_id, employee, status, created_at")
     .order("created_at", { ascending: false });
 
   if (filters.q) {
@@ -94,7 +114,7 @@ async function DeviceRows({
   >();
 
   if (error) {
-    console.error("Failed to load devices:", error);
+    console.error("Failed to load devices:", error.code, error.message);
     return (
       <TableMessage className="error">
         Nie udało się wczytać urządzeń.

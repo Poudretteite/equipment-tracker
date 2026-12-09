@@ -85,6 +85,14 @@ decisions, the review and the git history in my hands.
 - The database enforces data rules (an issued device has an employee, serial
   numbers are unique regardless of case); zod in the server action mirrors them
   to show clear messages.
+- Employees are a separate table, picked from a list in the form, so the same
+  person is never typed in two different ways. They are not app users: getting a
+  device does not require an account. The list reads from a view that joins the
+  employee's name, so search still covers it in a single query.
+- The employees change follows expand/contract: the old text column stays until
+  the new app version is live, and only then a follow-up migration drops it. The
+  database and the app deploy at the same time, so for a moment the old app
+  version runs against the new schema and must still be able to show the list.
 - Search and filter are URL parameters applied in the SQL query, so a filtered
   view can be shared and works the same with many rows.
 - Schema changes are migrations in git; seed data runs once per database, so new

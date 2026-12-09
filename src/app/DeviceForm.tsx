@@ -2,9 +2,9 @@
 
 import { useActionState, useState } from "react";
 import { addDevice, type DeviceFormState } from "./actions";
-import type { DeviceStatus } from "@/lib/types";
+import type { DeviceStatus, Employee } from "@/lib/types";
 
-export default function DeviceForm() {
+export default function DeviceForm({ employees }: { employees: Employee[] }) {
   const [state, action, pending] = useActionState<DeviceFormState, FormData>(
     addDevice,
     {},
@@ -12,7 +12,7 @@ export default function DeviceForm() {
   const defaults = state.values;
   const defaultStatus: DeviceStatus = defaults?.status ?? "in_stock";
 
-  // Only used to enable the employee field; the select itself is uncontrolled.
+  // Only used to enable the employee field; the status select is uncontrolled.
   const [status, setStatus] = useState<DeviceStatus>(defaultStatus);
   const inStock = status === "in_stock";
 
@@ -51,14 +51,19 @@ export default function DeviceForm() {
         </label>
         <label className="field">
           <span>Pracownik</span>
-          <input
-            name="employee"
-            defaultValue={defaults?.employee}
+          <select
+            name="employee_id"
+            defaultValue={defaults?.employee_id ?? ""}
             disabled={inStock}
             required={!inStock}
-            maxLength={200}
-            placeholder={inStock ? "—" : undefined}
-          />
+          >
+            <option value="">{inStock ? "—" : "Wybierz pracownika"}</option>
+            {employees.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.full_name}
+              </option>
+            ))}
+          </select>
         </label>
         <button type="submit" disabled={pending}>
           {pending ? "Dodawanie…" : "Dodaj"}
