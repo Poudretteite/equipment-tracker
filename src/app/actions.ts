@@ -111,3 +111,42 @@ export async function addDevice(
   revalidatePath("/");
   return { ok: true };
 }
+
+export type EmployeeFormValues = { full_name: string };
+export type EmployeeFormState = FormState & { values?: EmployeeFormValues };
+
+const employeeSchema = z.object({
+  full_name: z
+    .string()
+    .transform((v) => v.replace(/\s+/g, " ").trim())
+    .pipe(z.string().min(1, "Podaj imię i nazwisko.").max(200)),
+});
+
+export async function addEmployee(
+  _prev: EmployeeFormState,
+  formData: FormData,
+): Promise<EmployeeFormState> {
+  const values: EmployeeFormValues = {
+    full_name: String(formData.get("full_name") ?? ""),
+  };
+
+  const parsed = employeeSchema.safeParse(values);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message, values };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("employees").insert(parsed.data);
+
+  if (error) {
+    if (error.code === "23505") {
+      return { error: "Taki pracownik już istnieje.", values };
+    }
+    console.error("Failed to add employee:", error.code, error.message);
+    return { error: "Nie udało się zapisać pracownika.", values };
+  }
+
+  // Refreshes the device form too, so the new employee can be picked at once.
+  revalidatePath("/");
+  return { ok: true };
+}

@@ -163,7 +163,16 @@ th {
 
 /* Collapsible "add device" panel: a quiet text toggle above the list */
 .add-panel {
+  margin-bottom: 6px;
+}
+
+/* Space between the last add panel and the filters */
+.add-panel:last-of-type {
   margin-bottom: 20px;
+}
+
+.add-panel[open]:not(:last-of-type) {
+  margin-bottom: 14px;
 }
 
 .add-panel > summary {
@@ -198,18 +207,24 @@ th {
   outline-offset: 2px;
 }
 
-.device-form {
+.add-form {
   margin-top: 14px;
   padding: 16px;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
 }
 
-.device-form .row {
+.add-form .row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 8px;
   align-items: end;
+}
+
+/* One field and a button: keep the field a sensible width */
+.employee-form .row {
+  grid-template-columns: minmax(0, 360px) auto;
+  justify-content: start;
 }
 
 /* Visible label above each input */
@@ -287,16 +302,24 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 
   /* Compact form: name full width, then two fields per row */
-  .device-form {
+  .add-form {
     padding: 12px;
   }
 
-  .device-form .row {
+  .add-form .row {
     grid-template-columns: 1fr 1fr;
   }
 
-  .device-form .row > :first-child {
+  .add-form .row > :first-child {
     grid-column: 1 / -1;
+  }
+
+  .employee-form .row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .employee-form .row > :first-child {
+    grid-column: auto;
   }
 
   .filters .search {
