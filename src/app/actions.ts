@@ -13,7 +13,7 @@ export type FormState = { error?: string; ok?: boolean };
 export type DeviceFormValues = {
   name: string;
   serial_number: string;
-  employee: string;
+  employee_id: string;
   status: DeviceStatus;
 };
 export type DeviceFormState = FormState & { values?: DeviceFormValues };
@@ -55,19 +55,19 @@ const deviceSchema = z
   .object({
     name: z.string().trim().min(1, "Podaj nazwę urządzenia.").max(200),
     serial_number: z.string().trim().min(1, "Podaj numer seryjny.").max(100),
-    employee: z
-      .string()
-      .trim()
-      .max(200)
-      .transform((v) => (v === "" ? null : v)),
+    // Empty option ("choose an employee") means no employee.
+    employee_id: z.preprocess(
+      (v) => (v === "" ? null : v),
+      z.uuid("Wybierz pracownika z listy.").nullable(),
+    ),
     status: z.enum(["issued", "in_stock"], "Wybierz status."),
   })
-  .refine((d) => d.status !== "issued" || d.employee !== null, {
+  .refine((d) => d.status !== "issued" || d.employee_id !== null, {
     message: "Wydane urządzenie musi mieć przypisanego pracownika.",
   })
   .transform((d) =>
     // A device in stock has no employee (also enforced by the database).
-    d.status === "in_stock" ? { ...d, employee: null } : d,
+    d.status === "in_stock" ? { ...d, employee_id: null } : d,
   );
 
 export async function addDevice(
@@ -78,7 +78,7 @@ export async function addDevice(
     name: String(formData.get("name") ?? ""),
     serial_number: String(formData.get("serial_number") ?? ""),
     // The employee field is disabled (and not submitted) for "in stock".
-    employee: String(formData.get("employee") ?? ""),
+    employee_id: String(formData.get("employee_id") ?? ""),
     status: formData.get("status") === "issued" ? "issued" : "in_stock",
   };
 
@@ -100,7 +100,11 @@ export async function addDevice(
         values,
       };
     }
-    console.error("Failed to add device:", error);
+    if (error.code === "23503") {
+      // Foreign key: the employee was removed after the form was loaded.
+      return { error: "Wybrany pracownik nie istnieje.", values };
+    }
+    console.error("Failed to add device:", error.code, error.message);
     return { error: "Nie udało się zapisać urządzenia.", values };
   }
 
